@@ -77,8 +77,8 @@ def render(means, quats, scales, opacities, colors, w2c, K, H, W, bg=None, backe
         for i in range(B):
             r, a, _ = _gs_rasterization(
                 means[i].contiguous(), F.normalize(quats[i], dim=-1).contiguous(), scales[i].contiguous(),
-                opacities[i].contiguous(), colors[i].contiguous(), w2c[i].contiguous(), K[i].contiguous(), W, H,
-                backgrounds=bg.reshape(1, 3).expand(V, 3).contiguous())
+                opacities[i].contiguous(), colors[i].contiguous(), w2c[i].contiguous(), K[i].contiguous(), W, H)
+            r = r + (1 - a) * bg.reshape(1, 1, 1, 3)   # composite background here (gsplat's shape checks vary by version)
             rgbs.append(r)
             alphas.append(a)
         return torch.stack(rgbs), torch.stack(alphas)
