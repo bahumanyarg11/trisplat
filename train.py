@@ -75,13 +75,13 @@ def main():
     dev = pick_device(a.device)
     os.makedirs(a.out, exist_ok=True)
     loader, radius = make_loader(a, dev)
-    cfg = {"dim": a.dim, "n_depth": a.n_depth, "backbone": a.backbone, "img_size": a.img_size, "radius": radius, "data": a.data}
+    cfg = {"dim": a.dim, "n_depth": a.n_depth, "backbone": a.backbone, "img_size": a.img_size, "radius": float(radius), "data": a.data}
     model = TriSplat(a.dim, a.n_depth, a.backbone, radius=radius).to(dev)
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=1e-4)
     step = 0
     if a.resume:
-        ck = torch.load(a.resume, map_location=dev)
+        ck = torch.load(a.resume, map_location=dev, weights_only=False)
         model.load_state_dict(ck["model"])
         opt.load_state_dict(ck["opt"])
         step = ck["step"]

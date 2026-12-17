@@ -30,7 +30,7 @@ def main():
     ap.add_argument("--size", type=int, default=256)
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    ck = torch.load(a.ckpt, map_location=dev)
+    ck = torch.load(a.ckpt, map_location=dev, weights_only=False)
     cfg = ck["cfg"]
     model = TriSplat(cfg["dim"], cfg["n_depth"], cfg["backbone"], radius=cfg["radius"]).to(dev).eval()
     model.load_state_dict(ck["model"])

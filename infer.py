@@ -85,7 +85,7 @@ def main():
         from trisplat.export import save_gaussian_ply, turntable
         from trisplat.model import TriSplat
         dev = torch.device("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
-        ck = torch.load(a.ckpt, map_location=dev)
+        ck = torch.load(a.ckpt, map_location=dev, weights_only=False)
         cfg = ck["cfg"]
         model = TriSplat(cfg["dim"], cfg["n_depth"], cfg["backbone"]).to(dev).eval()
         model.load_state_dict(ck["model"])
