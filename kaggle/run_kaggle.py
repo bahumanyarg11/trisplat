@@ -71,7 +71,7 @@ def main():
     if not os.path.exists(f"{WORK}/checkpoints/last.pt"):
         raise SystemExit("training produced no checkpoint")
     sh(f"cd {CODE} && {sys.executable} tools/eval_omni.py --ckpt {WORK}/checkpoints/last.pt --omni-root {DATA} "
-       f"--out {WORK}/results --n 8")
+       f"--out {WORK}/results --n 8", check=False)
     sh(f"cp -r {CODE}/trisplat {WORK}/code_snapshot", check=False)
     print(f"\nALL DONE in {(time.time() - T0) / 60:.1f} min", flush=True)
 

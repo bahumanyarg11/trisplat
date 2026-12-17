@@ -66,7 +66,10 @@ def main():
         gb = {k2: v[0] for k2, v in g.items()}
         save_gaussian_ply(os.path.join(d, "gaussians.ply"), gb)
         turntable(g, np.zeros(3), os.path.join(d, "turntable.gif"), dist=0.2)
-        keep = (gb["opacities"] > 0.3).cpu().numpy()
+        op = gb["opacities"].reshape(-1).cpu().numpy()
+        keep = op > 0.3
+        if keep.sum() < 500:   # weak model: show the most opaque 20% instead of nothing
+            keep = op >= np.quantile(op, 0.8)
         viewer.append((pack_points(gb["means"].cpu().numpy()[keep], gb["colors"].cpu().numpy()[keep], oid,
                                    f"{oid}: predicted from 3 views. PSNR on 13 unseen views {psnr:.1f} dB, outline IoU {iou:.2f}"), None, None))
     write_viewer(viewer, os.path.join(a.out, "viewer.html"), "TriSplat: potatoes from 3 views")
