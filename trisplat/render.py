@@ -71,10 +71,17 @@ def render(means, quats, scales, opacities, colors, w2c, K, H, W, bg=None, backe
         bg = torch.zeros(3, device=means.device)
     use_gs = _gs_rasterization is not None and means.is_cuda and backend in ("auto", "gsplat")
     if use_gs:
-        rgb, alpha, _ = _gs_rasterization(
-            means, F.normalize(quats, dim=-1), scales, opacities, colors, w2c, K, W, H,
-            backgrounds=bg.expand(B, V, 3).contiguous())
-        return rgb, alpha
+        # one call per sample with unbatched inputs: [N,..] Gaussians, [V,4,4] / [V,3,3] cameras.
+        # This form is accepted by every gsplat 1.x release (batched layouts changed between versions).
+        rgbs, alphas = [], []
+        for i in range(B):
+            r, a, _ = _gs_rasterization(
+                means[i].contiguous(), F.normalize(quats[i], dim=-1).contiguous(), scales[i].contiguous(),
+                opacities[i].contiguous(), colors[i].contiguous(), w2c[i].contiguous(), K[i].contiguous(), W, H,
+                backgrounds=bg.reshape(1, 3).expand(V, 3).contiguous())
+            rgbs.append(r)
+            alphas.append(a)
+        return torch.stack(rgbs), torch.stack(alphas)
     rgbs, alphas = [], []
     for b in range(B):
         for v in range(V):
