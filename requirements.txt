@@ -1,0 +1,13 @@
+torch>=2.1
+numpy
+pillow
+scikit-image
+scipy
+trimesh
+# optional
+# gsplat        # fast CUDA rasteriser for training (pip install gsplat)
+# rembg         # pretrained background removal (pip install "rembg[cpu]")
+# lpips         # perceptual loss during training
+# opencv-python # tools/calibrate_rig.py
+pandas
+huggingface_hub
